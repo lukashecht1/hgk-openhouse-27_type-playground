@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type Playground</title>
+<meta name="author" content="Anna Rieder, Lukas Hecht">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><button id="about" class="strong" aria-haspopup="dialog">Type Playground</button></h1>
+  <div class="row">
+    <button id="undo">Rückgängig</button>
+    <button id="redo">Vorwärts</button>
+    <button id="new">Neu</button>
+  </div>
+  <div class="row">
+    <button id="open" title="Gesicherten Entwurf (.json) oder exportierte Schrift (.otf) öffnen">Öffnen</button>
+    <button id="save" title="Schrift und Blatt als Datei sichern">Entwurf sichern</button>
+    <button id="font" class="strong" title="Als OTF installieren oder hier wieder öffnen">Schrift exportieren</button>
+  </div>
+</header>
+<input type="file" id="file" accept=".json,.otf" hidden>
+
+<main>
+  <aside class="tools">
+    <section>
+      <h2>Schrift</h2>
+      <label class="param"><span>Name</span><input id="name" maxlength="30" placeholder="Meine Schrift" spellcheck="false" autocomplete="off"></label>
+      <div class="param">
+        <button id="example">Beispiel laden</button>
+        <button id="clear-all">Alle leeren</button>
+      </div>
+    </section>
+    <section>
+      <h2>System</h2>
+      <div id="systems" class="param"></div>
+      <p id="hint" class="note"></p>
+    </section>
+    <section id="modules-box">
+      <h2>Modul</h2>
+      <div id="modules"></div>
+    </section>
+    <section>
+      <h2>Raster</h2>
+      <div id="params"></div>
+    </section>
+  </aside>
+
+  <div class="work">
+    <div class="bar row">
+      <span id="current"></span>
+      <label class="toggle"><input type="checkbox" id="ghost"> Vorlage zeigen</label>
+      <label class="toggle"><input type="checkbox" id="bend"> Raster verformen</label>
+      <button id="even">Raster gleichmässig</button>
+      <button id="copy">Kopieren</button>
+      <button id="paste" disabled>Einfügen</button>
+      <button id="clear">Leeren</button>
+    </div>
+    <svg id="editor" role="img" aria-label="Zeichenfläche"></svg>
+    <div id="glyphs"></div>
+  </div>
+
+  <aside class="output">
+    <div class="settings">
+    <section>
+      <h2>Text <span class="dim">Auswahl oder Absatz</span></h2>
+      <div id="format" class="pairs"></div>
+      <div class="quarters">
+        <button data-align="left">Links</button>
+        <button data-align="center">Mitte</button>
+        <button data-align="right">Rechts</button>
+        <button id="tab">Tab</button>
+      </div>
+    </section>
+    <section>
+      <h2>Blatt</h2>
+      <div id="layout-params" class="pairs"></div>
+    </section>
+    <section>
+      <h2>Ausgabe</h2>
+      <div class="param quarters">
+        <button id="print" class="strong">Drucken</button>
+        <button id="png">Bild sichern</button>
+        <button id="setup" aria-haspopup="dialog">Drucker einrichten</button>
+      </div>
+      <p id="status" class="dim" role="status"></p>
+    </section>
+    </div>
+    <div class="paper">
+      <div id="sheet">
+        <canvas id="paper"></canvas>
+        <canvas id="overlay"></canvas>
+        <canvas id="invert"></canvas>
+        <div id="caret"></div>
+        <textarea id="text" wrap="off" aria-label="Text auf dem Blatt" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<dialog id="imprint" aria-label="Impressum">
+  <h2>Type Playground</h2>
+  <p>Workshop Digitale Räume<br>Open House HGK Basel FHNW<br>© 2027 Anna Rieder, Lukas Hecht</p>
+  <div class="line"><span>Anna Rieder</span><a href="https://anna-rieder.ch/" target="_blank" rel="noopener">anna-rieder.ch</a><a href="https://www.instagram.com/annarieder.png/" target="_blank" rel="noopener">@annarieder.png</a></div>
+  <div class="line"><span>Lukas Hecht</span><a href="https://lukashecht.ch/" target="_blank" rel="noopener">lukashecht.ch</a><a href="https://www.instagram.com/lukashecht1/" target="_blank" rel="noopener">@lukashecht1</a></div>
+  <form method="dialog" class="row"><button class="strong" autofocus>Schliessen</button></form>
+</dialog>
+
+<dialog id="confirm" aria-label="Neu beginnen">
+  <h2>Neu beginnen?</h2>
+  <p>Es wird alles gelöscht: die ganze Schrift und der Text auf dem Blatt. Sichere vorher den Entwurf, wenn du ihn behalten möchtest.</p>
+  <form method="dialog" class="row">
+    <button autofocus>Abbrechen</button>
+    <button type="button" id="confirm-save">Entwurf sichern</button>
+    <button value="yes" class="strong">Alles löschen</button>
+  </form>
+</dialog>
+
+<dialog id="printer" aria-label="Drucker einrichten">
+  <h2>Drucker einrichten</h2>
+  <p>Einmal pro Computer. Die Einstellung bleibt auch bei «Neu» erhalten.</p>
+  <div class="line"><span>Verbindung</span><button data-set="via" data-value="dialog">Druckdialog</button><span>Drucker ist am Computer installiert</span></div>
+  <div class="line"><span></span><button data-set="via" data-value="usb">USB direkt</button><span>Bondrucker am USB-Kabel, ohne Dialog</span></div>
+  <div class="line"><span></span><button data-set="via" data-value="serial">Seriell direkt</button><span>Bondrucker mit seriellem Anschluss</span></div>
+  <div class="line"><span>Papierrolle</span><button data-set="narrow" data-value="false">80 mm breit</button><button data-set="narrow" data-value="true">58 mm breit</button></div>
+  <div class="line" id="cut-line"><span>Nach dem Druck</span><button data-set="cut" data-value="true">Abschneiden</button><button data-set="cut" data-value="false">Nicht abschneiden</button></div>
+  <form method="dialog" class="row"><button class="strong" autofocus>Fertig</button></form>
+</dialog>
+
+<div id="print-image"></div>
+<script src="lib/opentype.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+:root { --bg:#101010; --fg:#fff; --dim:#8c8c8c; --faint:#5c5c5c; --line:#2c2c2c; --pad:8px; --gap:32px; --cols:224px minmax(0,1fr) clamp(320px,28vw,480px); }
+* { box-sizing:border-box; margin:0; }
+[hidden] { display:none !important; }
+html { color-scheme:dark; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+body { height:100vh; height:100dvh; display:flex; flex-direction:column; background:var(--bg); color:var(--fg);
+  font:500 12px/1.1 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing:-.01em; -webkit-font-smoothing:antialiased; }
+button, input, textarea { font:inherit; letter-spacing:inherit; color:inherit; background:none; border:0; border-radius:0; padding:0; }
+button { -webkit-tap-highlight-color:transparent; touch-action:manipulation; cursor:pointer; text-align:left; color:var(--dim); white-space:nowrap; }
+button.strong, button[aria-pressed=true] { color:var(--fg); }
+button:disabled { color:var(--line); cursor:default; }
+/* Auswahl kehrt die Farben um */
+::selection { background:var(--fg); color:var(--bg); }
+dialog ::selection { background:#000; color:#fff; }
+::placeholder { color:var(--faint); opacity:1; }
+:focus-visible { outline:1px solid var(--fg); outline-offset:3px; }
+h1, h2 { font:inherit; }
+h2 { margin-bottom:var(--pad); }
+.dim { color:var(--dim); }
+
+/* Kopfzeile und Arbeitsfläche teilen dieselben drei Spalten */
+header, main { display:grid; grid-template-columns:var(--cols); column-gap:var(--gap); padding:0 var(--pad); }
+header { flex:none; align-items:baseline; padding-block:var(--pad) var(--gap); }
+.row { align-items:baseline; display:flex; flex-wrap:wrap; gap:4px 16px; }
+main { flex:1; min-height:0; }
+aside { overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
+.output { display:flex; flex-direction:column; }
+section { padding-bottom:24px; }
+.note { margin-top:var(--pad); color:var(--dim); }
+
+/* Angaben als Tabelle: links Bezeichnung, rechts Wert */
+.param { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:baseline; column-gap:4px; padding:4px 0; border-top:1px solid var(--line); color:var(--dim); }
+.param > span:first-child { white-space:nowrap; }
+.param .value { display:flex; align-items:baseline; gap:4px; }
+.param input { min-width:0; color:var(--fg); outline:0; }
+.param:focus-within > span:first-child { color:var(--fg); }
+.param.scrub { cursor:ew-resize; touch-action:pan-y; user-select:none; }
+/* Werte beginnen links auf der Mittelachse, die Einheit folgt direkt */
+.param input[type=number] { width:44px; field-sizing:content; font-variant-numeric:tabular-nums; appearance:textfield; cursor:inherit; }
+@supports (field-sizing:content) { .param input[type=number] { width:auto; min-width:1ch; } }
+.param input[type=number]:focus { cursor:text; }
+.param input::-webkit-inner-spin-button { display:none; }
+.param.quarters { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.param #name { width:100%; cursor:text; }
+/* Ein Viererraster für alles: Modulkacheln, einfache und doppelte Zeilen, Befehle. Überall 4 px Abstand. */
+.pairs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 4px; }
+/* Die linke Haarlinie endet früher, der Text bleibt auf dem Raster */
+.pairs .param { border-top-color:transparent; background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat border-box; }
+.pairs .param:nth-child(odd) { background-size:calc(100% - 20px) 1px; }
+.quarters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+.pairs + .quarters { padding-top:4px; border-top:1px solid var(--line); }
+/* Schalter sind Wörter, keine Kästchen */
+input[type=checkbox] { appearance:none; margin:0; cursor:pointer; }
+.param input[type=checkbox]::after { content:"Aus"; color:var(--dim); }
+.param input[type=checkbox]:checked::after { content:"Ein"; color:var(--fg); }
+.toggle { position:relative; color:var(--dim); cursor:pointer; }
+.toggle input { position:absolute; inset:0; }
+.toggle:has(:checked) { color:var(--fg); }
+
+#modules { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
+#modules button { display:block; min-width:0; background:#1b1b1b; color:var(--dim); }
+#modules button[aria-pressed=true] { background:var(--fg); color:var(--bg); }
+/* Das Quadrat kommt vom SVG selbst: aspect-ratio mit Prozent-Innenabstand rechnet WebKit (iPhone) falsch */
+#modules svg { display:block; width:100%; height:auto; aspect-ratio:1; fill:currentColor; }
+#tab { display:none; }
+
+.work { display:flex; flex-direction:column; min-height:0; min-width:0; }
+.bar { margin-bottom:var(--pad); }
+#current { min-width:16px; }
+#editor { flex:1; min-height:0; width:100%; touch-action:none; cursor:crosshair; user-select:none; }
+#glyphs { flex:none; max-height:36%; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--line) transparent; display:grid; grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); margin:24px 0 var(--pad); }
+#glyphs button { padding:4px; border-top:1px solid var(--line); }
+#glyphs button:focus-visible { outline-offset:-2px; }
+#glyphs svg { display:block; width:100%; height:32px; margin-top:2px; fill:var(--fg); }
+#glyphs button[aria-pressed=true] { background:var(--fg); color:var(--bg); }
+#glyphs button[aria-pressed=true] svg { fill:var(--bg); }
+
+#status { min-height:2.2em; }
+.paper { flex:1; min-height:240px; overflow-y:auto; }
+/* Ohne Scrollbalken, sonst würde das wachsende Blatt beim Schreiben schmaler */
+.paper, .output { scrollbar-width:none; }
+#sheet { position:relative; cursor:text; user-select:none; margin-bottom:var(--pad); }
+#paper, #overlay, #invert { position:absolute; left:0; width:100%; pointer-events:none; }
+#invert { mix-blend-mode:difference; }
+/* Das Textfeld selbst bleibt unsichtbar an der Schreibmarke, gezeigt wird die eigene Schrift. */
+#text { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; resize:none; font-size:16px; pointer-events:none; }
+#caret { scroll-margin:40px; position:absolute; width:2px; margin-left:-1px; background:#fff; mix-blend-mode:difference; display:none; pointer-events:none; }
+#sheet:focus-within #caret.on { display:block; animation:blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity:0; } }
+#print-image { display:none; }
+
+dialog { width:min(416px,100%); max-width:none; margin:0; padding:var(--pad); border:0; background:var(--fg); color:#000; }
+#confirm, #printer { margin:auto; }
+dialog::backdrop { background:rgba(16,16,16,.8); }
+dialog h2 { margin-bottom:24px; }
+dialog p { margin-bottom:24px; }
+dialog button, dialog a { color:#767676; }
+dialog button:hover, dialog a:hover, dialog button.strong, dialog button[aria-pressed=true] { color:#000; }
+dialog a { text-underline-offset:2px; }
+dialog :focus-visible { outline-color:#000; }
+dialog .line { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 8px; hyphens:auto; align-items:start; padding:4px 0; border-top:1px solid #d0d0d0; }
+dialog .line button { white-space:normal; }
+dialog .line button + span { color:#767676; }
+dialog .row { margin-top:24px; }
+
+/* Nur mit Maus, auf Touchgeräten bliebe die Hervorhebung kleben */
+@media (hover:hover) {
+  button:not(:disabled, [aria-pressed=true], dialog *):hover, .toggle:hover, .param:hover > span:first-child { color:var(--fg); }
+}
+/* Niedrige Fenster: rechte Spalte scrollt als Ganzes, damit das Blatt nicht zum Schlitz wird */
+@media (max-height:760px) {
+  .output { display:block; }
+  .paper { overflow:visible; }
+}
+/* Mittel: Blatt unter der Zeichenfläche, Angaben und Papier nebeneinander */
+@media (max-width:1100px) {
+  :root { --cols:200px minmax(0,1fr); }
+  body { height:auto; }
+  header { grid-template-columns:200px minmax(0,1fr) auto; }
+  main { row-gap:var(--gap); }
+  aside, .paper { overflow:visible; }
+  .work { height:calc(100dvh - 72px); min-height:560px; }
+  .output { grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); align-items:start; }
+  .paper { min-height:0; }
+}
+/* Schmal: eine Spalte. Schrift, System und Raster, dann zeichnen, dann das Blatt */
+@media (max-width:720px) {
+  :root { --cols:minmax(0,1fr); --gap:24px; }
+  /* Kopf und Werkzeuge als Tabelle im selben Viererraster. Dateien, Schritte, dann das Zeichen mit seinen Befehlen. */
+  header, .bar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0 4px; container-type:inline-size; }
+  header .row { display:contents; }
+  h1 { grid-column:1/-1; margin-bottom:var(--pad); }
+  header .row button, .bar > * { position:relative; padding:4px 0; border-top:1px solid transparent; }
+  #new, #open { order:1; }
+  #save { order:1; grid-column:3/-1; }
+  #undo, #redo { order:2; }
+  #font { order:2; grid-column:3/-1; }
+  .toggle:has(#ghost) { order:1; grid-column:2; }
+  .toggle:has(#bend) { order:1; grid-column:3/-1; }
+  #even { order:2; grid-column:3/-1; }
+  #new::before, #undo::before, #current::before, .toggle:has(#ghost)::before { content:""; position:absolute; top:-1px; left:0; width:100cqw; height:1px; background:var(--line); pointer-events:none; }
+  .toggle:has(#ghost)::before { left:calc(-25cqw - 1px); }
+  .work { height:auto; min-height:0; }
+  /* Module, Zeichenfläche und Zeichen passen zusammen auf einen Bildschirm */
+  .work #modules-box { padding:0 0 var(--pad); }
+  #modules-box h2 { display:none; }
+  #modules { grid-template-columns:repeat(8,minmax(0,1fr)); }
+  /* Nur so breit wie das Raster: daneben scrollt man mit einem Finger */
+  #editor { flex:none; align-self:center; width:auto; max-width:100%; height:max(240px,min(100vh - 270px,(100vw - 16px)/var(--ratio))); height:max(240px,min(100svh - 270px,(100vw - 16px)/var(--ratio))); aspect-ratio:var(--ratio); }
+  #glyphs { display:flex; overflow:auto hidden; max-height:none; margin-top:12px; }
+  #glyphs button { flex:0 0 44px; }
+  .output { grid-template-columns:minmax(0,1fr); }
+}
+/* Finger brauchen grössere Ziele */
+@media (pointer:coarse) {
+  #tab { display:block; }
+  .param { padding:10px 0; }
+  .row { row-gap:12px; }
+  .row button, .toggle { padding:6px 0; }
+  .param.quarters { padding:4px 0; }
+  .quarters button { padding:6px 0; }
+  /* ab 16 px zoomt iOS beim Tippen nicht hinein */
+  .param input { font-size:16px; line-height:1; margin:-2px 0; }
+  .param input[type=checkbox] { margin-top:0; }
+  .param input[type=checkbox]::after { font-size:12px; }
+}
+@media (pointer:coarse) and (max-width:720px) {
+  .bar.row { row-gap:0; }
+  header .row button, .bar.row > * { padding:10px 0; }
+}
+@media print {
+  body { background:#fff; display:block; height:auto; }
+  header, main, dialog { display:none; }
+  #print-image { display:block; }
+  #print-image svg { display:block; margin:0 auto; font:500 12px "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing:0; }
+}
